@@ -30,6 +30,22 @@ matrix_destroy :: proc(m: ^Matrix($T), allocator := context.allocator) {
 }
 
 
+// Can be used for matrix x vector multiplication
+matrix_from_slice :: proc(v: []$T, row_major: bool) -> Matrix(T) {
+    m: Matrix(T)
+    m.base = raw_data(v)
+    m.row_major = row_major
+    if row_major {
+        m.cols = len(v)
+        m.rows = 1
+    } else {
+        m.rows = len(v)
+        m.cols = 1
+    }
+    return m
+}
+
+
 matrix_clone :: proc(
     m: Matrix($T),
     allocator := context.allocator
@@ -70,6 +86,15 @@ matrix_col_slice :: proc(m: Matrix($T), col: int) -> []T {
     assert(!m.row_major)
     ptr := cast([^]T)matrix_ptr(m, 0, col)
     return ptr[:m.rows]
+}
+
+
+matrix_identity :: proc(m: Matrix($T), loc := #caller_location) {
+    assert(m.rows == m.cols, "Identity matrix must be square", loc)
+    mem.zero(m.base, m.rows*m.cols)
+    for i in 0..<m.rows {
+        matrix_ptr(m, i, i)^ = 1
+    }
 }
 
 

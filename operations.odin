@@ -29,7 +29,7 @@ matrix_mul :: proc(m1, m2, result: Matrix($T)) {
 }
 
 
-matrix_mul_new :: proc(m1, m2: Matrix($T), allocator := context.allocator, row_major := false) -> Matrix(T) {
+matrix_mul_alloc :: proc(m1, m2: Matrix($T), allocator := context.allocator, row_major := false) -> Matrix(T) {
     result: Matrix(T)
     matrix_init(&result, m1.rows, m2.cols, allocator, row_major)
     matrix_mul(m1, m2, result)
