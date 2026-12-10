@@ -59,7 +59,7 @@ matrix_clone :: proc(
 }
 
 
-matrix_ptr :: #force_inline proc(m: Matrix($T), row, col: int, loc := #caller_location) -> ^T {
+matrix_ptr :: proc(m: Matrix($T), row, col: int, loc := #caller_location) -> ^T {
     assert(row >= 0 && row < m.rows, loc = loc)
     assert(col >= 0 && col < m.cols, loc = loc)
     if m.row_major {
@@ -70,7 +70,7 @@ matrix_ptr :: #force_inline proc(m: Matrix($T), row, col: int, loc := #caller_lo
 }
 
 
-matrix_flatten :: #force_inline proc(m: Matrix($T)) -> []T {
+matrix_flatten :: proc(m: Matrix($T)) -> []T {
     return m.base[:m.rows*m.cols]
 }
 
