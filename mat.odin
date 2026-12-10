@@ -30,7 +30,15 @@ matrix_destroy :: proc(m: ^Matrix($T), allocator := context.allocator) {
 }
 
 
-// Can be used for matrix x vector multiplication
+// Can be used for `matrix x vector` multiplication
+//
+// Pass `row_major = false` if vector after matrix:
+//     `M x vec`
+//
+// Pass `row_major = true` if vector before matrix:
+//     `vec x M`
+//
+// Use `matrix_vector_rotate` to rotate vector if needed
 matrix_from_slice :: proc(v: []$T, row_major: bool) -> Matrix(T) {
     m: Matrix(T)
     m.base = raw_data(v)
@@ -95,6 +103,13 @@ matrix_identity :: proc(m: Matrix($T), loc := #caller_location) {
     for i in 0..<m.rows {
         matrix_ptr(m, i, i)^ = 1
     }
+}
+
+
+matrix_vector_rotate :: proc(v: Matrix($T)) -> Matrix(T) {
+    assert((v.rows == 1 && v.cols >= 1) || (v.rows >= 1 && v.cols == 1))
+    v.rows, v.cols = v.cols, v.rows
+    v.row_major = !v.row_major
 }
 
 
