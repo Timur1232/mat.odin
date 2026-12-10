@@ -1,6 +1,42 @@
 package mat
 
 
+matrix_mul :: proc(m1, m2, result: Matrix($T)) {
+    assert(m1.cols == m2.rows)
+    assert(result.rows == m1.rows)
+    assert(result.cols == m2.cols)
+
+    for row in 0..<result.rows {
+        for col in 0..<result.cols {
+            sum: f64 = 0
+            if m1.row_major && !m2.row_major {
+                m1_row := matrix_row_slice(m1, row)
+                m2_col := matrix_col_slice(m2, col)
+                // TODO: SIMD boost
+                for i in 0..<len(m1_row) {
+                    sum = math.fmuladd(f64(m1_row[i]), f64(m2_col[i]), sum)
+                }
+            } else {
+                for i in 0..<result.rows {
+                    m1_val := matrix_ptr(m1, row, i)^
+                    m2_val := matrix_ptr(m2, i, col)^
+                    sum = math.fmuladd(f64(m1_val), f64(m2_val), sum)
+                }
+            }
+            matrix_ptr(result, row, col)^ = T(sum)
+        }
+    }
+}
+
+
+matrix_mul_new :: proc(m1, m2: Matrix($T), allocator := context.allocator, row_major := false) -> Matrix(T) {
+    result: Matrix(T)
+    matrix_init(&result, m1.rows, m2.cols, allocator, row_major)
+    matrix_mul(m1, m2, result)
+    return result
+}
+
+
 // Transposes square matrix in same memory place
 matrix_inplace_transpose_square :: proc(m: Matrix($T)) {
     assert(m.rows == m.cols)
@@ -61,3 +97,5 @@ matrix_inplace_transpose :: proc(m: ^Matrix($T), allocator := context.temp_alloc
 
     m.rows, m.cols = m.cols, m.rows
 }
+
+import "core:math"

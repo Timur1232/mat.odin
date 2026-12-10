@@ -59,6 +59,20 @@ matrix_flatten :: #force_inline proc(m: Matrix($T)) -> []T {
 }
 
 
+matrix_row_slice :: proc(m: Matrix($T), row: int) -> []T {
+    assert(m.row_major)
+    ptr := cast([^]T)matrix_ptr(m, row, 0)
+    return ptr[:m.cols]
+}
+
+
+matrix_col_slice :: proc(m: Matrix($T), col: int) -> []T {
+    assert(!m.row_major)
+    ptr := cast([^]T)matrix_ptr(m, 0, col)
+    return ptr[:m.rows]
+}
+
+
 import "base:runtime"
 
 import "core:mem"
